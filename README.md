@@ -21,7 +21,7 @@ Entorno y herramientas de traducción y compatibilidad en tiempo de ejecución p
 | **Sistema operativo** | Windows 10 / 11 x64 | Windows 11 x64 |
 | **Procesador** | 6 núcleos / 12 hilos | AMD Ryzen 7 5800X (8C / 16T) |
 | **Tarjeta gráfica** | Compatible con Direct3D 12 (SM 6.6) | AMD Radeon RX 6600 (8 GB VRAM) |
-| **Memoria RAM** | 16 GB + archivo de paginación amplio | 16–32 GB RAM + 32 GB paginación |
+| **Memoria RAM** | 16 GB + archivo de paginación amplio | 32 GB RAM + 32 GB paginación |
 | **Toolchain** | Rust (`msvc`) + Visual Studio 2022 Build Tools | `rustc` stable + MSVC x64 |
 
 ---
