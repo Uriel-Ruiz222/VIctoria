@@ -81,3 +81,11 @@ codegen-units = 1
 inherits = "release"
 lto = false
 codegen-units = 16
+
+# The build iniciar_victory.exe plays with (`cargo build --profile juego -p
+# victory`): release, with the whole program optimized as one (fat LTO:
+# inlining across every crate, the windows bindings included). Slower to
+# build; kept in its own folder.
+[profile.juego]
+inherits = "release"
+lto = "fat"
