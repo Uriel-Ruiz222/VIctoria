@@ -433,6 +433,9 @@ fn big(at: *mut u8, size: usize, made: bool) {
 
 /// The sizes of our own big blocks alive, largest first, in MB.
 fn big_blocks() -> String {
+    if !COUNTING {
+        return "not counted in this build".into();
+    }
     let mut sizes: Vec<u64> = BIG_BYTES.iter().map(|b| b.load(Relaxed)).filter(|&b| b != 0).collect();
     sizes.sort_unstable_by(|a, b| b.cmp(a));
     let text: Vec<String> = sizes.iter().map(|b| format!("{:.2}", *b as f64 / (1 << 20) as f64)).collect();
@@ -441,6 +444,7 @@ fn big_blocks() -> String {
 
 /// The system's allocator with every block counted in [`OWN`] (two atomic
 /// additions per allocation and per release: diagnostics builds only).
+#[cfg_attr(not(any(test, feature = "diagnostics")), allow(dead_code))]
 struct Counting;
 
 // SAFETY: every call goes to the system's allocator unchanged; only
@@ -486,6 +490,13 @@ unsafe impl std::alloc::GlobalAlloc for Counting {
     }
 }
 
+/// Whether [`Counting`] is this process's allocator: in diagnostics builds
+/// (and this crate's tests) only, as its comment says. A play build hands
+/// every allocation straight to the system: no thread-local look-up and no
+/// two atomic additions on each of the hot paths' many small blocks.
+const COUNTING: bool = cfg!(any(test, feature = "diagnostics"));
+
+#[cfg(any(test, feature = "diagnostics"))]
 #[global_allocator]
 static HEAP: Counting = Counting;
 
@@ -1043,7 +1054,7 @@ fn log_memory() {
             ("shader containers", kept[1]),
             ("translations", kept[3]),
             ("pipeline library file", kept[4]),
-            ("our rust heap", own[..4].iter().sum()),
+            (if COUNTING { "our rust heap" } else { "our rust heap (not counted in this build)" }, own[..4].iter().sum()),
             ("made upload buffers so far", made[1]),
             ("made shared buffers so far", made[3]),
             ("made card buffers so far", made[5]),
